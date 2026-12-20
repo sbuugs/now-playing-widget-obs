@@ -1,0 +1,37 @@
+NOW PLAYING CAPSULA — SPOTIFY + YOUTUBE (WINDOWS 10/11 + OBS)
+===============================================================
+
+1. COMO GERAR O .EXE (1 UNICA VEZ)
+   - Extraia esta pasta em um local fixo (ex: C:\NowPlayingCapsula).
+   - Tenha o Python 3 instalado (marque "Add Python to PATH" ao instalar).
+   - De dois cliques em: gerar_exe.bat
+   - Ao terminar, o arquivo NowPlayingCapsula.exe estara pronto nesta mesma pasta.
+   - Depois de gerado, voce pode rodar o NowPlayingCapsula.exe sozinho (sem janela preta).
+
+   (Se preferir testar antes de gerar o .exe, basta clicar em rodar_direto.bat.)
+
+2. COMO CONFIGURAR NO OBS STUDIO
+   - Abra o NowPlayingCapsula.exe (o icone fica perto do relogio do Windows).
+   - Na primeira vez, o painel abre sozinho em http://127.0.0.1:8765/config
+   - No OBS Studio, adicione uma nova Fonte -> Navegador (Browser Source).
+   - URL: http://127.0.0.1:8765/
+   - Largura: 440
+   - Altura: 120
+   - Fundo 100% transparente automatico.
+
+3. COMO USAR COM SPOTIFY E YOUTUBE
+   - Funciona com Spotify gratuito (app desktop ou navegador), YouTube, YouTube Music e outros players do Windows.
+   - Nao precisa de Spotify Premium, Client ID ou chave de API.
+   - No painel (/config) ou clicando com o botao direito no icone perto do relogio, voce pode:
+     * Escolher a fonte: Auto (Spotify + YouTube), Apenas Spotify, Apenas YouTube/Navegador ou Qualquer player.
+     * Escolher a prioridade caso Spotify e YouTube toquem ao mesmo tempo.
+     * Trocar a cor da barra (Branco padrao capsula, Dinamica verde/vermelho, Verde ou Vermelho).
+     * Ativar "Ocultar quando pausado" e "Mostrar selo da fonte na capa".
+   - Se usar Spotify no navegador (open.spotify.com), use o modo "Auto" ou "Apenas YouTube / Navegador".
+
+4. DICAS RAPIDAS
+   - Iniciar junto com o Windows: aperte Win + R, digite shell:startup e coloque um atalho do NowPlayingCapsula.exe la.
+   - Endpoint local JSON (para scripts/apps locais no PC): http://127.0.0.1:8765/api/now-playing
+   - Parametros opcionais de URL no OBS (para ter mais de uma variacao visual):
+     http://127.0.0.1:8765/?accent=dynamic&source=1&hide=1
+   - Se quiser mudar a porta padrao (8765), edite o campo "port" em config.json (gerado ao lado do .exe).

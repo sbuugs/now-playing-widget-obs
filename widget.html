@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Now Playing Cápsula - OBS</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap');
+
+        * { box-sizing: border-box; }
+
+        html, body {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: transparent !important;
+            color: #ffffff;
+            overflow: hidden;
+        }
+
+        body {
+            display: flex;
+            align-items: center;
+            padding: 8px;
+        }
+
+        #widget {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            width: var(--max-width, 410px);
+            max-width: calc(100vw - 16px);
+            opacity: 1;
+            transform: translateY(0);
+            transition: opacity 0.38s ease, transform 0.38s ease;
+        }
+
+        #widget.hidden {
+            opacity: 0;
+            transform: translateY(6px);
+            pointer-events: none;
+        }
+
+        /* Capa acompanhando o estilo cápsula */
+        .cover-container {
+            flex-shrink: 0;
+            border: 1px solid #333333;
+            background: rgba(18, 18, 18, 0.90);
+            padding: 4px;
+            border-radius: 14px;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.65);
+            position: relative;
+        }
+
+        .cover {
+            width: 68px;
+            height: 68px;
+            border-radius: 10px;
+            object-fit: cover;
+            display: block;
+            background: #1b1b1b;
+            transition: opacity 0.25s ease;
+        }
+
+        .source-pill {
+            display: none;
+            position: absolute;
+            right: -4px;
+            bottom: -4px;
+            background: #181818;
+            border: 1px solid #3a3a3a;
+            border-radius: 999px;
+            padding: 2px 6px;
+            font-size: 8px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            color: #eaeaea;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.7);
+            align-items: center;
+            gap: 4px;
+        }
+
+        #widget.show-source .source-pill.visible {
+            display: inline-flex;
+        }
+
+        .source-dot {
+            width: 5px;
+            height: 5px;
+            border-radius: 50%;
+            background: #aaaaaa;
+        }
+
+        .source-pill.spotify .source-dot { background: #1DB954; }
+        .source-pill.youtube .source-dot { background: #FF0033; }
+
+        /* Empilhamento das informações */
+        .info-stack {
+            flex: 1 1 auto;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            gap: 6px;
+        }
+
+        /* Cápsulas idênticas à referência */
+        .pill-box {
+            background: rgba(18, 18, 18, 0.88);
+            border: 1px solid #333333;
+            border-radius: 999px;
+            padding: 3px 12px 3px 3px;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            width: fit-content;
+            max-width: 100%;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.55);
+            overflow: hidden;
+        }
+
+        .pill-badge {
+            flex-shrink: 0;
+            background: #3a3a3a;
+            color: #eaeaea;
+            border-radius: 999px;
+            padding: 3px 8px;
+            font-size: 10px;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            line-height: 1.2;
+        }
+
+        .marquee-viewport {
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            display: block;
+            flex: 1 1 auto;
+        }
+
+        .pill-text {
+            display: inline-block;
+            color: #ffffff;
+            font-size: 13px;
+            font-weight: 700;
+            line-height: 1.25;
+            white-space: nowrap;
+            padding-right: 0;
+            will-change: transform;
+        }
+
+        .pill-text.ellipsis-mode {
+            display: block;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            max-width: 100%;
+        }
+
+        .pill-text.scrolling {
+            animation: marquee-slide var(--scroll-duration, 10s) linear infinite;
+        }
+
+        @keyframes marquee-slide {
+            0%, 18% { transform: translateX(0); }
+            72%, 88% { transform: translateX(calc(-1 * var(--scroll-distance, 0px))); }
+            100% { transform: translateX(0); }
+        }
+
+        /* Barra de progresso e tempo */
+        .progress-container {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-top: 2px;
+            padding-left: 4px;
+            padding-right: 6px;
+        }
+
+        .time-text {
+            flex-shrink: 0;
+            font-size: 11px;
+            color: #cccccc;
+            font-weight: 700;
+            font-variant-numeric: tabular-nums;
+            text-shadow: 1px 1px 3px rgba(0, 0, 0, 0.9);
+            min-width: 28px;
+        }
+
+        #track-time-total { text-align: right; }
+
+        .time-text.live-badge {
+            color: #ff4d4d;
+            letter-spacing: 0.4px;
+            font-size: 10px;
+        }
+
+        .progress-bar-bg {
+            flex: 1 1 auto;
+            height: 4px;
+            background: rgba(255, 255, 255, 0.22);
+            border-radius: 999px;
+            overflow: hidden;
+            box-shadow: 0 1px 4px rgba(0, 0, 0, 0.8);
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: var(--accent, #ffffff);
+            transition: background-color 0.3s ease;
+        }
+
+        .progress-bar-fill.paused {
+            opacity: 0.6;
+        }
+    </style>
+</head>
+<body>
+    <div id="widget">
+        <div class="cover-container">
+            <img id="track-cover" class="cover" src="/cover?v=0" alt="Capa">
+            <div id="source-pill" class="source-pill">
+                <span class="source-dot"></span>
+                <span id="source-label"></span>
+            </div>
+        </div>
+
+        <div class="info-stack">
+            <div class="pill-box">
+                <div class="pill-badge">MÚSICA</div>
+                <div id="title-viewport" class="marquee-viewport">
+                    <span id="track-title" class="pill-text">Aguardando reprodução...</span>
+                </div>
+            </div>
+
+            <div class="pill-box">
+                <div class="pill-badge">ARTISTA</div>
+                <div id="artist-viewport" class="marquee-viewport">
+                    <span id="track-artist" class="pill-text">Spotify / YouTube</span>
+                </div>
+            </div>
+
+            <div class="progress-container">
+                <span id="track-time-current" class="time-text">0:00</span>
+                <div class="progress-bar-bg">
+                    <div id="track-progress" class="progress-bar-fill"></div>
+                </div>
+                <span id="track-time-total" class="time-text">0:00</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const params = new URLSearchParams(window.location.search);
+        const queryOverrides = {
+            accent: params.get('accent'),
+            hide: params.get('hide'),
+            source: params.get('source'),
+            scroll: params.get('scroll'),
+            width: params.get('width'),
+        };
+
+        const elWidget = document.getElementById('widget');
+        const elCover = document.getElementById('track-cover');
+        const elSourcePill = document.getElementById('source-pill');
+        const elSourceLabel = document.getElementById('source-label');
+        const elTitle = document.getElementById('track-title');
+        const elTitleViewport = document.getElementById('title-viewport');
+        const elArtist = document.getElementById('track-artist');
+        const elArtistViewport = document.getElementById('artist-viewport');
+        const elProgress = document.getElementById('track-progress');
+        const elTimeCur = document.getElementById('track-time-current');
+        const elTimeTot = document.getElementById('track-time-total');
+
+        let state = {
+            hasTrack: false,
+            isPlaying: false,
+            progressMs: 0,
+            durationMs: 0,
+            lastTickPerf: performance.now(),
+            trackKey: '',
+            coverVersion: -1,
+            pausedSinceMs: null,
+            scrollLongText: true,
+        };
+
+        function msToTime(ms) {
+            if (!ms || ms < 0) return '0:00';
+            const totalSeconds = Math.floor(ms / 1000);
+            const hours = Math.floor(totalSeconds / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            if (hours > 0) {
+                return `${hours}:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+        }
+
+        function resolveAccentColor(accentMode, sourceKind) {
+            if (accentMode === 'spotify') return '#1DB954';
+            if (accentMode === 'youtube') return '#FF0033';
+            if (accentMode === 'dynamic') {
+                if (sourceKind === 'spotify') return '#1DB954';
+                if (sourceKind === 'youtube') return '#FF0033';
+                return '#ffffff';
+            }
+            return '#ffffff';
+        }
+
+        function applyMarquee(elText, elViewport, enabled) {
+            elText.classList.remove('scrolling', 'ellipsis-mode');
+            elText.style.removeProperty('--scroll-distance');
+            elText.style.removeProperty('--scroll-duration');
+
+            if (!enabled) {
+                elText.classList.add('ellipsis-mode');
+                return;
+            }
+
+            requestAnimationFrame(() => {
+                const viewportW = elViewport.clientWidth;
+                const textW = elText.scrollWidth;
+                const overflow = textW - viewportW;
+                if (viewportW > 0 && overflow > 8) {
+                    const duration = Math.max(7, Math.min(22, 5 + overflow / 18));
+                    elText.style.setProperty('--scroll-distance', `${overflow + 10}px`);
+                    elText.style.setProperty('--scroll-duration', `${duration.toFixed(1)}s`);
+                    elText.classList.add('scrolling');
+                }
+            });
+        }
+
+        function preloadCover(version) {
+            const url = `/cover?v=${version}`;
+            const img = new Image();
+            img.onload = () => {
+                elCover.src = url;
+                elCover.style.opacity = '1';
+            };
+            img.src = url;
+        }
+
+        function updateVisualTick() {
+            const now = performance.now();
+            const delta = now - state.lastTickPerf;
+            state.lastTickPerf = now;
+
+            if (state.hasTrack && state.isPlaying && state.durationMs > 0) {
+                state.progressMs = Math.min(state.durationMs, state.progressMs + delta);
+            }
+
+            if (state.hasTrack && state.durationMs > 0) {
+                const pct = Math.max(0, Math.min(100, (state.progressMs / state.durationMs) * 100));
+                elProgress.style.width = `${pct}%`;
+                elTimeCur.textContent = msToTime(state.progressMs);
+                elTimeTot.textContent = msToTime(state.durationMs);
+                elTimeTot.classList.remove('live-badge');
+            } else if (state.hasTrack && state.isPlaying && state.durationMs === 0) {
+                elProgress.style.width = '100%';
+                elTimeCur.textContent = state.progressMs > 0 ? msToTime(state.progressMs) : '--:--';
+                elTimeTot.textContent = 'LIVE';
+                elTimeTot.classList.add('live-badge');
+            } else {
+                elProgress.style.width = '0%';
+                elTimeCur.textContent = '0:00';
+                elTimeTot.textContent = '0:00';
+                elTimeTot.classList.remove('live-badge');
+            }
+
+            elProgress.classList.toggle('paused', state.hasTrack && !state.isPlaying);
+            requestAnimationFrame(updateVisualTick);
+        }
+
+        async function pollNowPlaying() {
+            try {
+                const res = await fetch('/api/now-playing', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+                const cfg = data.config || {};
+
+                const maxWidth = parseInt(queryOverrides.width || cfg.max_width || 410, 10);
+                if (maxWidth >= 280 && maxWidth <= 900) {
+                    elWidget.style.setProperty('--max-width', `${maxWidth}px`);
+                }
+
+                const accentMode = queryOverrides.accent || cfg.accent || 'white';
+                elWidget.style.setProperty('--accent', resolveAccentColor(accentMode, data.source_kind));
+
+                const showSource = queryOverrides.source !== null
+                    ? queryOverrides.source === '1'
+                    : Boolean(cfg.show_source_badge);
+                elWidget.classList.toggle('show-source', showSource);
+
+                const scrollLong = queryOverrides.scroll !== null
+                    ? queryOverrides.scroll !== '0'
+                    : (cfg.scroll_long_text !== false);
+                const scrollChanged = scrollLong !== state.scrollLongText;
+                state.scrollLongText = scrollLong;
+
+                const hideWhenPaused = queryOverrides.hide !== null
+                    ? queryOverrides.hide === '1'
+                    : Boolean(cfg.hide_when_paused);
+                const hideDelayMs = Math.max(0, Number(cfg.hide_delay_sec ?? 4)) * 1000;
+
+                if (data.has_track) {
+                    state.hasTrack = true;
+                    state.isPlaying = Boolean(data.is_playing);
+                    state.durationMs = Number(data.duration_ms || 0);
+
+                    const newKey = `${data.source_kind}|${data.title}|${data.artist}`;
+                    const trackChanged = newKey !== state.trackKey;
+
+                    if (trackChanged || scrollChanged) {
+                        state.trackKey = newKey;
+                        elTitle.textContent = data.title || 'Sem título';
+                        elArtist.textContent = data.artist || 'Desconhecido';
+                        applyMarquee(elTitle, elTitleViewport, scrollLong);
+                        applyMarquee(elArtist, elArtistViewport, scrollLong);
+                    }
+
+                    // Fonte badge
+                    elSourcePill.className = 'source-pill';
+                    if (data.source_kind === 'spotify') {
+                        elSourcePill.classList.add('visible', 'spotify');
+                        elSourceLabel.textContent = 'SPOTIFY';
+                    } else if (data.source_kind === 'youtube') {
+                        elSourcePill.classList.add('visible', 'youtube');
+                        elSourceLabel.textContent = 'YOUTUBE';
+                    } else if (data.source_label) {
+                        elSourcePill.classList.add('visible');
+                        elSourceLabel.textContent = data.source_label.slice(0, 10).toUpperCase();
+                    }
+
+                    // Sincronização de progresso evitando saltos
+                    const serverProg = Number(data.progress_ms || 0);
+                    if (trackChanged || !state.isPlaying || Math.abs(serverProg - state.progressMs) > 1800) {
+                        state.progressMs = serverProg;
+                        state.lastTickPerf = performance.now();
+                    }
+
+                    if (data.cover_version !== state.coverVersion) {
+                        state.coverVersion = data.cover_version;
+                        preloadCover(data.cover_version);
+                    }
+
+                    if (state.isPlaying) {
+                        state.pausedSinceMs = null;
+                        elWidget.classList.remove('hidden');
+                    } else {
+                        if (state.pausedSinceMs === null) state.pausedSinceMs = Date.now();
+                        if (hideWhenPaused && (Date.now() - state.pausedSinceMs >= hideDelayMs)) {
+                            elWidget.classList.add('hidden');
+                        } else {
+                            elWidget.classList.remove('hidden');
+                        }
+                    }
+                } else {
+                    state.hasTrack = false;
+                    state.isPlaying = false;
+                    state.progressMs = 0;
+                    state.durationMs = 0;
+
+                    if (state.trackKey !== '__idle__' || scrollChanged) {
+                        state.trackKey = '__idle__';
+                        elTitle.textContent = 'Nenhuma música tocando';
+                        elArtist.textContent = 'Spotify / YouTube';
+                        elSourcePill.className = 'source-pill';
+                        applyMarquee(elTitle, elTitleViewport, false);
+                        applyMarquee(elArtist, elArtistViewport, false);
+                    }
+
+                    if (data.cover_version !== state.coverVersion) {
+                        state.coverVersion = data.cover_version;
+                        preloadCover(data.cover_version);
+                    }
+
+                    if (state.pausedSinceMs === null) state.pausedSinceMs = Date.now();
+                    if (hideWhenPaused && (Date.now() - state.pausedSinceMs >= hideDelayMs)) {
+                        elWidget.classList.add('hidden');
+                    } else {
+                        elWidget.classList.remove('hidden');
+                    }
+                }
+            } catch (err) {
+                // Mantém o último estado válido se houver pico momentâneo
+            }
+        }
+
+        window.addEventListener('resize', () => {
+            if (state.hasTrack) {
+                applyMarquee(elTitle, elTitleViewport, state.scrollLongText);
+                applyMarquee(elArtist, elArtistViewport, state.scrollLongText);
+            }
+        });
+
+        requestAnimationFrame(updateVisualTick);
+        pollNowPlaying();
+        setInterval(pollNowPlaying, 900);
+    </script>
+</body>
+</html>

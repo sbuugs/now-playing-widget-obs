@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Now Playing Cápsula — Painel de Configuração</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+        * { box-sizing: border-box; }
+        body {
+            margin: 0;
+            padding: 28px 18px 40px;
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: #0e0e0f;
+            color: #f0f0f0;
+            line-height: 1.45;
+        }
+        .wrap {
+            max-width: 780px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 18px;
+        }
+        header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        h1 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            letter-spacing: -0.2px;
+        }
+        .status-chip {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            background: #1a1a1d;
+            border: 1px solid #303036;
+            padding: 5px 12px;
+            border-radius: 999px;
+            font-size: 12px;
+            font-weight: 600;
+            color: #d4d4d8;
+        }
+        .dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #1DB954;
+        }
+        .dot.warn { background: #f59e0b; }
+        .card {
+            background: #161618;
+            border: 1px solid #2b2b30;
+            border-radius: 14px;
+            padding: 18px 20px;
+        }
+        .card h2 {
+            margin: 0 0 12px;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.6px;
+            color: #9ca3af;
+        }
+        .preview-stage {
+            background:
+                linear-gradient(45deg, #202024 25%, transparent 25%),
+                linear-gradient(-45deg, #202024 25%, transparent 25%),
+                linear-gradient(45deg, transparent 75%, #202024 75%),
+                linear-gradient(-45deg, transparent 75%, #202024 75%);
+            background-size: 20px 20px;
+            background-position: 0 0, 0 10px, 10px -10px, -10px 0;
+            background-color: #161618;
+            border: 1px solid #2d2d33;
+            border-radius: 12px;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        .preview-frame {
+            width: 460px;
+            max-width: 100%;
+            height: 112px;
+            border: 0;
+            background: transparent;
+        }
+        .url-row {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .url-box {
+            flex: 1;
+            min-width: 240px;
+            background: #0d0d0f;
+            border: 1px solid #303036;
+            color: #e4e4e7;
+            padding: 10px 12px;
+            border-radius: 9px;
+            font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+            font-size: 13px;
+        }
+        button {
+            background: #ffffff;
+            color: #0e0e0f;
+            border: 0;
+            border-radius: 9px;
+            padding: 10px 16px;
+            font-weight: 700;
+            font-size: 13px;
+            cursor: pointer;
+            transition: opacity 0.15s ease;
+        }
+        button:hover { opacity: 0.88; }
+        button.secondary {
+            background: #27272b;
+            color: #f4f4f5;
+            border: 1px solid #3a3a40;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 14px;
+        }
+        label.field {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            font-size: 13px;
+            color: #d4d4d8;
+            font-weight: 600;
+        }
+        select, input[type="number"] {
+            background: #0d0d0f;
+            color: #f4f4f5;
+            border: 1px solid #34343a;
+            border-radius: 8px;
+            padding: 9px 10px;
+            font-size: 13px;
+            font-family: inherit;
+        }
+        .toggles {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
+            gap: 10px;
+            margin-top: 14px;
+        }
+        .toggle-item {
+            display: flex;
+            align-items: center;
+            gap: 9px;
+            background: #1d1d21;
+            border: 1px solid #2e2e34;
+            border-radius: 9px;
+            padding: 9px 12px;
+            font-size: 13px;
+            cursor: pointer;
+        }
+        .toggle-item input {
+            width: 16px;
+            height: 16px;
+            accent-color: #ffffff;
+        }
+        .hint {
+            margin: 10px 0 0;
+            font-size: 12px;
+            color: #9ca3af;
+        }
+        .sessions-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .session-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            background: #111113;
+            border: 1px solid #28282e;
+            border-radius: 9px;
+            padding: 10px 12px;
+            font-size: 12.5px;
+        }
+        .session-row.active {
+            border-color: #52525b;
+            background: #1a1a1e;
+        }
+        .session-meta {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+        }
+        .session-title {
+            font-weight: 700;
+            color: #f4f4f5;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        .session-sub {
+            color: #9ca3af;
+            font-size: 11.5px;
+            word-break: break-all;
+        }
+        .badge {
+            flex-shrink: 0;
+            font-size: 10px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            text-transform: uppercase;
+            padding: 3px 8px;
+            border-radius: 999px;
+            background: #2b2b30;
+            color: #e4e4e7;
+        }
+        .badge.playing { background: #14532d; color: #bbf7d0; }
+        .badge.selected { border: 1px solid #ffffff; }
+        .toast {
+            position: fixed;
+            right: 20px;
+            bottom: 20px;
+            background: #27272a;
+            color: #ffffff;
+            border: 1px solid #44444c;
+            padding: 10px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 600;
+            opacity: 0;
+            transform: translateY(8px);
+            transition: opacity 0.2s, transform 0.2s;
+            pointer-events: none;
+        }
+        .toast.show { opacity: 1; transform: translateY(0); }
+        code {
+            background: #232328;
+            padding: 2px 6px;
+            border-radius: 5px;
+            font-size: 12px;
+        }
+    </style>
+</head>
+<body>
+    <div class="wrap">
+        <header>
+            <h1>Now Playing Cápsula</h1>
+            <div class="status-chip">
+                <span id="smtc-dot" class="dot"></span>
+                <span id="smtc-text">Conectando ao Windows...</span>
+            </div>
+        </header>
+
+        <section class="card">
+            <h2>Prévia transparente em tempo real</h2>
+            <div class="preview-stage">
+                <iframe class="preview-frame" src="/" title="Prévia do Widget"></iframe>
+            </div>
+            <p class="hint">No OBS Studio, adicione uma <strong>Fonte de Navegador</strong> com a URL abaixo, <strong>Largura: 440</strong> e <strong>Altura: 120</strong>.</p>
+        </section>
+
+        <section class="card">
+            <h2>URL para o OBS Studio</h2>
+            <div class="url-row">
+                <input id="obs-url" class="url-box" type="text" readonly value="">
+                <button id="btn-copy">Copiar URL</button>
+                <button id="btn-open" class="secondary">Abrir Widget Puro</button>
+            </div>
+            <p class="hint">Dica: o endpoint JSON local para ferramentas no seu PC fica em <code>/api/now-playing</code>.</p>
+        </section>
+
+        <section class="card">
+            <h2>Configurações (salvas automaticamente)</h2>
+            <div class="grid">
+                <label class="field">
+                    Fonte de música
+                    <select id="cfg-mode">
+                        <option value="auto">Auto (Spotify + YouTube)</option>
+                        <option value="spotify">Apenas Spotify (app desktop)</option>
+                        <option value="youtube">Apenas YouTube / Navegador</option>
+                        <option value="all">Qualquer player do Windows</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    Prioridade se ambos tocarem
+                    <select id="cfg-priority">
+                        <option value="spotify">Priorizar Spotify</option>
+                        <option value="youtube">Priorizar YouTube / Navegador</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    Cor da barra de progresso
+                    <select id="cfg-accent">
+                        <option value="white">Branco (Padrão Cápsula)</option>
+                        <option value="dynamic">Dinâmica (Verde Spotify / Vermelho YT)</option>
+                        <option value="spotify">Verde (Spotify)</option>
+                        <option value="youtube">Vermelho (YouTube)</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    Largura máxima (px)
+                    <input id="cfg-width" type="number" min="280" max="900" step="10" value="410">
+                </label>
+            </div>
+
+            <div class="toggles">
+                <label class="toggle-item">
+                    <input id="cfg-hide" type="checkbox">
+                    <span>Ocultar quando pausado/parado</span>
+                </label>
+                <label class="toggle-item">
+                    <input id="cfg-source-badge" type="checkbox">
+                    <span>Mostrar selo da fonte na capa</span>
+                </label>
+                <label class="toggle-item">
+                    <input id="cfg-scroll" type="checkbox" checked>
+                    <span>Rolar títulos muito longos</span>
+                </label>
+                <label class="toggle-item">
+                    <input id="cfg-clean-yt" type="checkbox" checked>
+                    <span>Limpar "- Topic" e "- YouTube"</span>
+                </label>
+            </div>
+        </section>
+
+        <section class="card">
+            <h2>Sessões detectadas no Windows (diagnóstico)</h2>
+            <div id="sessions-list" class="sessions-list">
+                <p class="hint" style="margin:0;">Verificando players ativos...</p>
+            </div>
+        </section>
+    </div>
+
+    <div id="toast" class="toast">Configuração salva!</div>
+
+    <script>
+        const obsUrl = `${window.location.origin}/`;
+        document.getElementById('obs-url').value = obsUrl;
+
+        let toastTimer = null;
+        function showToast(msg) {
+            const el = document.getElementById('toast');
+            el.textContent = msg;
+            el.classList.add('show');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => el.classList.remove('show'), 2200);
+        }
+
+        document.getElementById('btn-copy').addEventListener('click', async () => {
+            try {
+                await navigator.clipboard.writeText(obsUrl);
+                showToast('URL copiada para o OBS!');
+            } catch {
+                const input = document.getElementById('obs-url');
+                input.select();
+                document.execCommand('copy');
+                showToast('URL copiada!');
+            }
+        });
+
+        document.getElementById('btn-open').addEventListener('click', () => {
+            window.open(obsUrl, '_blank');
+        });
+
+        const els = {
+            mode: document.getElementById('cfg-mode'),
+            priority: document.getElementById('cfg-priority'),
+            accent: document.getElementById('cfg-accent'),
+            width: document.getElementById('cfg-width'),
+            hide: document.getElementById('cfg-hide'),
+            sourceBadge: document.getElementById('cfg-source-badge'),
+            scroll: document.getElementById('cfg-scroll'),
+            cleanYt: document.getElementById('cfg-clean-yt'),
+        };
+
+        let initialized = false;
+
+        async function saveConfig() {
+            const payload = {
+                mode: els.mode.value,
+                priority: els.priority.value,
+                accent: els.accent.value,
+                max_width: Math.max(280, Math.min(900, parseInt(els.width.value || '410', 10))),
+                hide_when_paused: els.hide.checked,
+                show_source_badge: els.sourceBadge.checked,
+                scroll_long_text: els.scroll.checked,
+                clean_youtube_titles: els.cleanYt.checked,
+            };
+            const res = await fetch('/api/config', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify(payload),
+            });
+            if (res.ok) showToast('Configuração salva!');
+        }
+
+        Object.values(els).forEach(el => {
+            el.addEventListener('change', saveConfig);
+        });
+
+        async function pollStatus() {
+            try {
+                const res = await fetch('/api/status', { cache: 'no-store' });
+                if (!res.ok) return;
+                const data = await res.json();
+
+                const dot = document.getElementById('smtc-dot');
+                const txt = document.getElementById('smtc-text');
+                if (data.smtc_error) {
+                    dot.classList.add('warn');
+                    txt.textContent = data.smtc_error;
+                } else {
+                    dot.classList.remove('warn');
+                    txt.textContent = `Ativo (${data.backend || 'Windows SMTC'})`;
+                }
+
+                if (!initialized && data.config) {
+                    initialized = true;
+                    els.mode.value = data.config.mode || 'auto';
+                    els.priority.value = data.config.priority || 'spotify';
+                    els.accent.value = data.config.accent || 'white';
+                    els.width.value = data.config.max_width || 410;
+                    els.hide.checked = Boolean(data.config.hide_when_paused);
+                    els.sourceBadge.checked = Boolean(data.config.show_source_badge);
+                    els.scroll.checked = data.config.scroll_long_text !== false;
+                    els.cleanYt.checked = data.config.clean_youtube_titles !== false;
+                }
+
+                const container = document.getElementById('sessions-list');
+                const sessions = data.sessions || [];
+                if (!sessions.length) {
+                    container.innerHTML = '<p class="hint" style="margin:0;">Nenhuma sessão de mídia ativa no Windows. Dê play no Spotify ou em um vídeo/música no YouTube.</p>';
+                    return;
+                }
+
+                container.innerHTML = '';
+                sessions.forEach(s => {
+                    const row = document.createElement('div');
+                    row.className = 'session-row' + (s.selected ? ' active' : '');
+
+                    const meta = document.createElement('div');
+                    meta.className = 'session-meta';
+
+                    const title = document.createElement('div');
+                    title.className = 'session-title';
+                    title.textContent = s.title || '(Sem título)';
+
+                    const sub = document.createElement('div');
+                    sub.className = 'session-sub';
+                    sub.textContent = `${s.artist || 'Sem artista'} • App ID: ${s.app_id || '?'} (${s.kind})`;
+
+                    meta.appendChild(title);
+                    meta.appendChild(sub);
+
+                    const badge = document.createElement('span');
+                    badge.className = 'badge' + (s.is_playing ? ' playing' : '') + (s.selected ? ' selected' : '');
+                    badge.textContent = s.selected
+                        ? (s.is_playing ? 'EXIBINDO • PLAY' : 'EXIBINDO • PAUSA')
+                        : (s.is_playing ? 'TOCANDO' : 'PAUSADO');
+
+                    row.appendChild(meta);
+                    row.appendChild(badge);
+                    container.appendChild(row);
+                });
+            } catch {
+                // ignore transient errors
+            }
+        }
+
+        pollStatus();
+        setInterval(pollStatus, 1500);
+    </script>
+</body>
+</html>
