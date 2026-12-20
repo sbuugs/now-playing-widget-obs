@@ -4,6 +4,14 @@
 
 Widget local em estilo cápsula para **OBS Studio** que exibe em tempo real a música tocando no **Spotify** (inclusive conta gratuita), **YouTube**, **YouTube Music** e outros players lendo os controles globais de mídia do Windows (SMTC) — sem precisar de API, *Client ID* ou assinatura Premium.
 
+<p align="center">
+  <img src="assets/gif widget.gif" alt="Now Playing em ação no OBS" width="460">
+</p>
+
+<p align="center">
+  <img src="assets/widget config.png" alt="Painel de configuração e prévia transparente" width="680">
+</p>
+
 ## Recursos
 
 - **Visual em cápsula transparente:** fundo invisível para sobrepor à live, tags internas `MÚSICA` / `ARTISTA` (ou `SONG` / `ARTIST` em inglês), capa arredondada, barra de progresso fluida, duração atual/total (com indicador `LIVE`) e rolagem suave opcional para títulos longos.
