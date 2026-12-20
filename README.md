@@ -4,7 +4,7 @@
 
 **Português** | [English](README.en.md)
 
-[![Release](https://img.shields.io/github/v/release/sbuugs/nowplaying-widget-OBS-para-reconhecer-musicas?label=release&style=flat-square&color=1DB954)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
+[![Release](https://img.shields.io/github/v/release/sbuugs/now-playing-widget-OBS?label=release&style=flat-square&color=1DB954)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
 ![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square)
 ![100% local e privado](https://img.shields.io/badge/100%25-local%20%26%20privado-333333?style=flat-square)
 ![Idiomas PT e EN](https://img.shields.io/badge/idiomas-PT%20%7C%20EN-555555?style=flat-square)
@@ -12,7 +12,7 @@
 
 Widget local em estilo cápsula para **OBS Studio** que exibe em tempo real a música tocando no **Spotify** (inclusive conta gratuita), **YouTube**, **YouTube Music** e outros players lendo os controles globais de mídia do Windows (SMTC) — sem precisar de API, *Client ID* ou assinatura Premium.
 
-[![Baixar última versão](https://img.shields.io/badge/DOWNLOAD-NowPlayingCapsula.exe-1DB954?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
+[![Baixar última versão](https://img.shields.io/badge/DOWNLOAD-NowPlayingWidget.exe-1DB954?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
 
 <p align="center">
   <img src="assets/gif widget.gif" alt="Now Playing em ação" width="460">
@@ -39,14 +39,14 @@ Este programa roda **100% localmente no seu computador** (apenas em `127.0.0.1`)
 
 ## Como usar
 
-1. Baixe o **`NowPlayingCapsula.exe`** pelo botão **Download** acima (ou na aba **[Releases](https://github.com/sbuugs/nowplaying-widget-OBS-para-reconhecer-musicas/releases/latest)**). Se preferir gerar o executável localmente, dê dois cliques em `gerar_exe.bat` (com o Python 3 instalado e *"Add Python to PATH"* marcado). Para testar sem compilar, use `rodar_direto.bat`.
-2. Abra o `NowPlayingCapsula.exe`. Na primeira execução, o painel de configuração abre automaticamente em `http://127.0.0.1:8765/config`.
+1. Baixe o **`NowPlayingWidget.exe`** pelo botão **Download** acima (ou na aba **[Releases](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)**). Se preferir gerar o executável localmente, dê dois cliques em `gerar_exe.bat` (com o Python 3 instalado e *"Add Python to PATH"* marcado). Para testar sem compilar, use `rodar_direto.bat`.
+2. Abra o `NowPlayingWidget.exe`. Na primeira execução, o painel de configuração abre automaticamente em `http://127.0.0.1:8765/config`.
 3. No **OBS Studio**, adicione uma fonte **Navegador (Browser Source)**:
    - **URL:** `http://127.0.0.1:8765/`
    - **Largura:** `440`
    - **Altura:** `120`
 
-*(Opcional)* Para iniciar junto com o Windows, pressione `Win + R`, digite `shell:startup` e coloque um atalho do `NowPlayingCapsula.exe` nessa pasta.
+*(Opcional)* Para iniciar junto com o Windows, pressione `Win + R`, digite `shell:startup` e coloque um atalho do `NowPlayingWidget.exe` nessa pasta.
 
 ## Parâmetros opcionais de URL (OBS) e API local
 
@@ -71,19 +71,19 @@ Você pode sobrescrever configurações direto na URL do OBS para criar variaç�
 ## Solução de problemas
 
 ### O Windows exibiu um aviso do SmartScreen ("O Windows protegeu o computador")
-Por ser um executável independente empacotado com PyInstaller e sem certificado digital pago, o Windows Defender SmartScreen pode exibir um alerta ao abrir o `NowPlayingCapsula.exe` pela primeira vez.
+Por ser um executável independente empacotado com PyInstaller e sem certificado digital pago, o Windows Defender SmartScreen pode exibir um alerta ao abrir o `NowPlayingWidget.exe` pela primeira vez.
 - Se você baixou diretamente pela aba **Releases** deste repositório, clique em **Mais informações** e depois em **Executar assim mesmo**.
 - Se preferir não executar o `.exe` pronto, todo o código-fonte está aberto aqui: basta rodar direto pelo Python com `rodar_direto.bat` ou compilar você mesmo com `gerar_exe.bat`.
 
 ### Conflito de porta (porta `8765` já em uso)
 Se outro programa no seu PC já estiver usando a porta `8765`, troque para outra porta livre (qualquer número entre `1024` e `65535`, como `8766` ou `8899`):
 1. Feche o programa pelo ícone na bandeja do Windows (**Sair**).
-2. Abra o arquivo `config.json` (gerado na mesma pasta do `NowPlayingCapsula.exe`) em um editor de texto como o Bloco de Notas.
+2. Abra o arquivo `config.json` (gerado na mesma pasta do `NowPlayingWidget.exe`) em um editor de texto como o Bloco de Notas.
 3. Altere **apenas** o valor do campo `"port"` (mantendo as demais opções do arquivo):
    ```json
    "port": 8766
    ```
-4. Salve o arquivo e abra o `NowPlayingCapsula.exe` novamente.
+4. Salve o arquivo e abra o `NowPlayingWidget.exe` novamente.
 5. Atualize a URL no navegador e na Fonte de Navegador do OBS para a nova porta (ex.: `http://127.0.0.1:8766/` e `http://127.0.0.1:8766/config`).
 
 ## Requisitos
