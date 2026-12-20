@@ -1,16 +1,32 @@
-# Now Playing Cápsula (OBS Studio)
+<div align="center">
+
+# Now Playing Widget (OBS Studio)
 
 [Português](README.md) | **English**
 
+[![Release](https://img.shields.io/github/v/release/sbuugs/nowplaying-widget-OBS-para-reconhecer-musicas?label=release&style=flat-square&color=1DB954)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
+![Windows 10 and 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square)
+![100% local and private](https://img.shields.io/badge/100%25-local%20%26%20private-333333?style=flat-square)
+![Languages EN and PT](https://img.shields.io/badge/languages-EN%20%7C%20PT-555555?style=flat-square)
+![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
+
 Local capsule-style widget for **OBS Studio** that displays in real time what is playing on **Spotify** (including free accounts), **YouTube**, **YouTube Music**, and other players by reading Windows Global System Media Transport Controls (SMTC) — no API keys, *Client ID*, or Premium subscription required.
+
+[![Download latest release](https://img.shields.io/badge/DOWNLOAD-NowPlayingCapsula.exe-1DB954?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
 
 <p align="center">
   <img src="assets/gif widget.gif" alt="Now Playing in action" width="460">
 </p>
 
 <p align="center">
-  <img src="assets/widget config.png" alt="Control Panel of the widget" width="680">
+  <img src="assets/widget config.png" alt="Widget control panel" width="680">
 </p>
+
+</div>
+
+## Privacy & local execution
+
+This app runs **100% locally on your computer** (bound strictly to `127.0.0.1`), reading only the media metadata already exposed by Windows (SMTC). It requires **no** account login, **no** API keys, sends **no** data to external servers, and performs **no** telemetry or data collection.
 
 ## Features
 
@@ -23,7 +39,7 @@ Local capsule-style widget for **OBS Studio** that displays in real time what is
 
 ## How to use
 
-1. Download **`NowPlayingCapsula.exe`** from the **Releases** tab (or build it locally by double-clicking `gerar_exe.bat` with Python 3 installed and *"Add Python to PATH"* checked). To test without compiling, run `rodar_direto.bat`.
+1. Download **`NowPlayingCapsula.exe`** using the **Download** button above (or from the **[Releases](https://github.com/sbuugs/nowplaying-widget-OBS-para-reconhecer-musicas/releases/latest)** page). To build it locally instead, double-click `gerar_exe.bat` (with Python 3 installed and *"Add Python to PATH"* checked). To test without compiling, run `rodar_direto.bat`.
 2. Launch `NowPlayingCapsula.exe`. On first run, the settings panel opens automatically at `http://127.0.0.1:8765/config`.
 3. In **OBS Studio**, add a **Browser Source**:
    - **URL:** `http://127.0.0.1:8765/`
@@ -37,7 +53,7 @@ Local capsule-style widget for **OBS Studio** that displays in real time what is
 Override visual settings directly in the OBS URL to run multiple variations without changing panel defaults:
 
 ```text
-http://127.0.0.1:8765/?lang=en&accent=dynamic&source=1&hide=1&scroll=1&width=440
+[http://127.0.0.1:8765/?lang=en&accent=dynamic&source=1&hide=1&scroll=1&width=440](http://127.0.0.1:8765/?lang=en&accent=dynamic&source=1&hide=1&scroll=1&width=440)
 ```
 
 | Parameter | Accepted values | Effect |
@@ -50,8 +66,25 @@ http://127.0.0.1:8765/?lang=en&accent=dynamic&source=1&hide=1&scroll=1&width=440
 | `width` | `280` to `900` | Maximum widget width in pixels |
 
 - **Local JSON endpoint:** `http://127.0.0.1:8765/api/now-playing`
-- **Change default port (`8765`):** edit the `"port"` field inside `config.json` (generated next to the `.exe`).
 - **Spotify in browser (`open.spotify.com`):** keep mode set to *Auto* or *YouTube / Browser only*.
+
+## Troubleshooting
+
+### Windows SmartScreen warning ("Windows protected your PC")
+Because this is an independent executable packaged with PyInstaller without a paid code-signing certificate, Windows Defender SmartScreen may show a warning the first time you launch `NowPlayingCapsula.exe`.
+- If you downloaded it directly from this repository's **Releases** page, click **More info** and then **Run anyway**.
+- If you prefer not to run a prebuilt `.exe`, the full source code is available right here: run it directly with Python via `rodar_direto.bat`, or build your own binary with `gerar_exe.bat`.
+
+### Port conflict (port `8765` already in use)
+If another application on your PC is already using port `8765`, switch to any free port between `1024` and `65535` (for example, `8766` or `8899`):
+1. Quit the app from the Windows system tray icon (**Quit**).
+2. Open `config.json` (created in the same folder as `NowPlayingCapsula.exe`) using a text editor like Notepad.
+3. Change **only** the `"port"` value (keep the remaining fields as they are):
+   ```json
+   "port": 8766
+   ```
+4. Save the file and launch `NowPlayingCapsula.exe` again.
+5. Update your browser and OBS Browser Source URLs to match the new port (e.g., `http://127.0.0.1:8766/` and `http://127.0.0.1:8766/config`).
 
 ## Requirements
 
