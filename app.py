@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-Now Playing Capsula — Leitor local de mídia do Windows (Spotify + YouTube)
+Now Playing Widget — Leitor local de mídia do Windows (Spotify + YouTube)
 para OBS Studio, mantendo o visual em cápsulas sem depender de API ou Premium.
 Suporte bilíngue: Português (pt) e Inglês (en).
 """
@@ -997,7 +997,7 @@ def run_tray(state: AppState, server: ThreadingHTTPServer, port: int) -> None:
         pystray.MenuItem(tr("quit"), quit_app),
     )
 
-    icon = pystray.Icon("NowPlayingCapsula", build_tray_image(), "Now Playing Capsula (OBS)", menu)
+    icon = pystray.Icon("NowPlayingWidget", build_tray_image(), "Now Playing Widget (OBS)", menu)
     state.tray_icon = icon
     icon.run()
 
@@ -1010,7 +1010,7 @@ def main() -> None:
     if is_port_in_use(port):
         webbrowser.open(f"http://127.0.0.1:{port}/config")
         msg = TRAY_TEXT.get(lang, TRAY_TEXT["pt"])["already_running"].format(port=port)
-        show_windows_message("Now Playing Capsula", msg)
+        show_windows_message("Now Playing Widget", msg)
         return
 
     state = AppState(cfg)
