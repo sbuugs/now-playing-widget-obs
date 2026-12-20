@@ -10,6 +10,8 @@
 ![Languages EN and PT](https://img.shields.io/badge/languages-EN%20%7C%20PT-555555?style=flat-square)
 ![MIT License](https://img.shields.io/badge/license-MIT-blue?style=flat-square)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W118DZER)
+
 Local capsule-style widget for **OBS Studio** that displays in real time what is playing on **Spotify** (including free accounts), **YouTube**, **YouTube Music**, and other players by reading Windows Global System Media Transport Controls (SMTC) — no API keys, *Client ID*, or Premium subscription required.
 
 [![Download latest release](https://img.shields.io/badge/DOWNLOAD-NowPlayingWidget.exe-1DB954?style=for-the-badge&logo=github&logoColor=white)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
