@@ -4,6 +4,14 @@
 
 Local capsule-style widget for **OBS Studio** that displays in real time what is playing on **Spotify** (including free accounts), **YouTube**, **YouTube Music**, and other players by reading Windows Global System Media Transport Controls (SMTC) — no API keys, *Client ID*, or Premium subscription required.
 
+<p align="center">
+  <img src="assets/gif widget.gif" alt="Now Playing in action" width="460">
+</p>
+
+<p align="center">
+  <img src="assets/widget config.png" alt="Control Panel of the widget" width="680">
+</p>
+
 ## Features
 
 - **Transparent capsule design:** invisible background built to overlay streams, inner pill badges (`SONG` / `ARTIST` or `MÚSICA` / `ARTISTA` in Portuguese), rounded album art, smooth progress bar, elapsed/total duration (with a `LIVE` indicator), and optional scrolling for long titles.
