@@ -4,6 +4,7 @@
 
 **Português** | [English](README.en.md)
 
+[![ko-fi](https://ko-fi.com/img/githubbutton_sm.svg)](https://ko-fi.com/W7W118DZER)
 [![Release](https://img.shields.io/github/v/release/sbuugs/now-playing-widget-OBS?label=release&style=flat-square&color=1DB954)](https://github.com/sbuugs/now-playing-widget-OBS/releases/latest)
 ![Windows 10 e 11](https://img.shields.io/badge/Windows-10%20%7C%2011-0078D6?style=flat-square)
 ![100% local e privado](https://img.shields.io/badge/100%25-local%20%26%20privado-333333?style=flat-square)
