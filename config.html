@@ -30,11 +30,43 @@
             flex-wrap: wrap;
             gap: 10px;
         }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
         h1 {
             margin: 0;
             font-size: 20px;
             font-weight: 800;
             letter-spacing: -0.2px;
+        }
+        .lang-switch {
+            display: inline-flex;
+            align-items: center;
+            background: #1a1a1d;
+            border: 1px solid #303036;
+            border-radius: 999px;
+            padding: 2px;
+            gap: 2px;
+        }
+        .lang-btn {
+            background: transparent;
+            color: #a1a1aa;
+            border: 0;
+            border-radius: 999px;
+            padding: 4px 10px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            transition: background-color 0.15s ease, color 0.15s ease;
+        }
+        .lang-btn:hover { color: #ffffff; opacity: 1; }
+        .lang-btn.active {
+            background: #ffffff;
+            color: #0e0e0f;
         }
         .status-chip {
             display: inline-flex;
@@ -254,63 +286,77 @@
     <div class="wrap">
         <header>
             <h1>Now Playing Cápsula</h1>
-            <div class="status-chip">
-                <span id="smtc-dot" class="dot"></span>
-                <span id="smtc-text">Conectando ao Windows...</span>
+            <div class="header-actions">
+                <div class="lang-switch" role="group" aria-label="Language">
+                    <button type="button" class="lang-btn active" data-lang="pt">PT</button>
+                    <button type="button" class="lang-btn" data-lang="en">EN</button>
+                </div>
+                <div class="status-chip">
+                    <span id="smtc-dot" class="dot"></span>
+                    <span id="smtc-text">Conectando ao Windows...</span>
+                </div>
             </div>
         </header>
 
         <section class="card">
-            <h2>Prévia transparente em tempo real</h2>
+            <h2 data-i18n="preview_heading">Prévia transparente em tempo real</h2>
             <div class="preview-stage">
-                <iframe class="preview-frame" src="/" title="Prévia do Widget"></iframe>
+                <iframe id="preview-frame" class="preview-frame" src="/" title="Prévia do Widget"></iframe>
             </div>
-            <p class="hint">No OBS Studio, adicione uma <strong>Fonte de Navegador</strong> com a URL abaixo, <strong>Largura: 440</strong> e <strong>Altura: 120</strong>.</p>
+            <p class="hint" data-i18n-html="preview_hint">No OBS Studio, adicione uma <strong>Fonte de Navegador</strong> com a URL abaixo, <strong>Largura: 440</strong> e <strong>Altura: 120</strong>.</p>
         </section>
 
         <section class="card">
-            <h2>URL para o OBS Studio</h2>
+            <h2 data-i18n="url_heading">URL para o OBS Studio</h2>
             <div class="url-row">
                 <input id="obs-url" class="url-box" type="text" readonly value="">
-                <button id="btn-copy">Copiar URL</button>
-                <button id="btn-open" class="secondary">Abrir Widget Puro</button>
+                <button id="btn-copy" data-i18n="btn_copy">Copiar URL</button>
+                <button id="btn-open" class="secondary" data-i18n="btn_open">Abrir Widget Puro</button>
             </div>
-            <p class="hint">Dica: o endpoint JSON local para ferramentas no seu PC fica em <code>/api/now-playing</code>.</p>
+            <p class="hint" data-i18n-html="url_hint">Dica: o endpoint JSON local para ferramentas no seu PC fica em <code>/api/now-playing</code>. Para forçar idioma direto na URL do OBS, use <code>?lang=en</code> ou <code>?lang=pt</code>.</p>
         </section>
 
         <section class="card">
-            <h2>Configurações (salvas automaticamente)</h2>
+            <h2 data-i18n="settings_heading">Configurações (salvas automaticamente)</h2>
             <div class="grid">
                 <label class="field">
-                    Fonte de música
+                    <span data-i18n="label_language">Idioma do painel e widget</span>
+                    <select id="cfg-language">
+                        <option value="pt">Português (BR)</option>
+                        <option value="en">English</option>
+                    </select>
+                </label>
+
+                <label class="field">
+                    <span data-i18n="label_mode">Fonte de música</span>
                     <select id="cfg-mode">
-                        <option value="auto">Auto (Spotify + YouTube)</option>
-                        <option value="spotify">Apenas Spotify (app desktop)</option>
-                        <option value="youtube">Apenas YouTube / Navegador</option>
-                        <option value="all">Qualquer player do Windows</option>
+                        <option value="auto" data-i18n="mode_auto">Auto (Spotify + YouTube)</option>
+                        <option value="spotify" data-i18n="mode_spotify">Apenas Spotify (app desktop)</option>
+                        <option value="youtube" data-i18n="mode_youtube">Apenas YouTube / Navegador</option>
+                        <option value="all" data-i18n="mode_all">Qualquer player do Windows</option>
                     </select>
                 </label>
 
                 <label class="field">
-                    Prioridade se ambos tocarem
+                    <span data-i18n="label_priority">Prioridade se ambos tocarem</span>
                     <select id="cfg-priority">
-                        <option value="spotify">Priorizar Spotify</option>
-                        <option value="youtube">Priorizar YouTube / Navegador</option>
+                        <option value="spotify" data-i18n="prio_spotify">Priorizar Spotify</option>
+                        <option value="youtube" data-i18n="prio_youtube">Priorizar YouTube / Navegador</option>
                     </select>
                 </label>
 
                 <label class="field">
-                    Cor da barra de progresso
+                    <span data-i18n="label_accent">Cor da barra de progresso</span>
                     <select id="cfg-accent">
-                        <option value="white">Branco (Padrão Cápsula)</option>
-                        <option value="dynamic">Dinâmica (Verde Spotify / Vermelho YT)</option>
-                        <option value="spotify">Verde (Spotify)</option>
-                        <option value="youtube">Vermelho (YouTube)</option>
+                        <option value="white" data-i18n="accent_white">Branco (Padrão Cápsula)</option>
+                        <option value="dynamic" data-i18n="accent_dynamic">Dinâmica (Verde Spotify / Vermelho YT)</option>
+                        <option value="spotify" data-i18n="accent_spotify">Verde (Spotify)</option>
+                        <option value="youtube" data-i18n="accent_youtube">Vermelho (YouTube)</option>
                     </select>
                 </label>
 
                 <label class="field">
-                    Largura máxima (px)
+                    <span data-i18n="label_width">Largura máxima (px)</span>
                     <input id="cfg-width" type="number" min="280" max="900" step="10" value="410">
                 </label>
             </div>
@@ -318,27 +364,27 @@
             <div class="toggles">
                 <label class="toggle-item">
                     <input id="cfg-hide" type="checkbox">
-                    <span>Ocultar quando pausado/parado</span>
+                    <span data-i18n="toggle_hide">Ocultar quando pausado/parado</span>
                 </label>
                 <label class="toggle-item">
                     <input id="cfg-source-badge" type="checkbox">
-                    <span>Mostrar selo da fonte na capa</span>
+                    <span data-i18n="toggle_source">Mostrar selo da fonte na capa</span>
                 </label>
                 <label class="toggle-item">
                     <input id="cfg-scroll" type="checkbox" checked>
-                    <span>Rolar títulos muito longos</span>
+                    <span data-i18n="toggle_scroll">Rolar títulos muito longos</span>
                 </label>
                 <label class="toggle-item">
                     <input id="cfg-clean-yt" type="checkbox" checked>
-                    <span>Limpar "- Topic" e "- YouTube"</span>
+                    <span data-i18n="toggle_clean_yt">Limpar "- Topic" e "- YouTube"</span>
                 </label>
             </div>
         </section>
 
         <section class="card">
-            <h2>Sessões detectadas no Windows (diagnóstico)</h2>
+            <h2 data-i18n="sessions_heading">Sessões detectadas no Windows (diagnóstico)</h2>
             <div id="sessions-list" class="sessions-list">
-                <p class="hint" style="margin:0;">Verificando players ativos...</p>
+                <p class="hint" style="margin:0;" data-i18n="sessions_checking">Verificando players ativos...</p>
             </div>
         </section>
     </div>
@@ -346,8 +392,166 @@
     <div id="toast" class="toast">Configuração salva!</div>
 
     <script>
+        const I18N = {
+            pt: {
+                html_lang: 'pt-BR',
+                page_title: 'Now Playing Cápsula — Painel de Configuração',
+                preview_title: 'Prévia do Widget',
+                connecting: 'Conectando ao Windows...',
+                status_active: 'Ativo ({backend})',
+                err_winrt_missing: 'Módulo WinRT indisponível ({detail}). Use Windows 10/11 e instale requirements.txt.',
+                err_reconnecting: 'Reconectando SMTC ({detail})...',
+                preview_heading: 'Prévia transparente em tempo real',
+                preview_hint: 'No OBS Studio, adicione uma <strong>Fonte de Navegador</strong> com a URL abaixo, <strong>Largura: 440</strong> e <strong>Altura: 120</strong>.',
+                url_heading: 'URL para o OBS Studio',
+                btn_copy: 'Copiar URL',
+                btn_open: 'Abrir Widget Puro',
+                url_hint: 'Dica: o endpoint JSON local para ferramentas no seu PC fica em <code>/api/now-playing</code>. Para forçar idioma direto na URL do OBS, use <code>?lang=en</code> ou <code>?lang=pt</code>.',
+                settings_heading: 'Configurações (salvas automaticamente)',
+                label_language: 'Idioma do painel e widget',
+                label_mode: 'Fonte de música',
+                mode_auto: 'Auto (Spotify + YouTube)',
+                mode_spotify: 'Apenas Spotify (app desktop)',
+                mode_youtube: 'Apenas YouTube / Navegador',
+                mode_all: 'Qualquer player do Windows',
+                label_priority: 'Prioridade se ambos tocarem',
+                prio_spotify: 'Priorizar Spotify',
+                prio_youtube: 'Priorizar YouTube / Navegador',
+                label_accent: 'Cor da barra de progresso',
+                accent_white: 'Branco (Padrão Cápsula)',
+                accent_dynamic: 'Dinâmica (Verde Spotify / Vermelho YT)',
+                accent_spotify: 'Verde (Spotify)',
+                accent_youtube: 'Vermelho (YouTube)',
+                label_width: 'Largura máxima (px)',
+                toggle_hide: 'Ocultar quando pausado/parado',
+                toggle_source: 'Mostrar selo da fonte na capa',
+                toggle_scroll: 'Rolar títulos muito longos',
+                toggle_clean_yt: 'Limpar "- Topic" e "- YouTube"',
+                sessions_heading: 'Sessões detectadas no Windows (diagnóstico)',
+                sessions_checking: 'Verificando players ativos...',
+                sessions_empty: 'Nenhuma sessão de mídia ativa no Windows. Dê play no Spotify ou em um vídeo/música no YouTube.',
+                untitled: '(Sem título)',
+                no_artist: 'Sem artista',
+                badge_showing_play: 'EXIBINDO • PLAY',
+                badge_showing_pause: 'EXIBINDO • PAUSA',
+                badge_playing: 'TOCANDO',
+                badge_paused: 'PAUSADO',
+                toast_saved: 'Configuração salva!',
+                toast_copied_obs: 'URL copiada para o OBS!',
+                toast_copied: 'URL copiada!',
+            },
+            en: {
+                html_lang: 'en',
+                page_title: 'Now Playing Cápsula — Settings Panel',
+                preview_title: 'Widget Preview',
+                connecting: 'Connecting to Windows...',
+                status_active: 'Active ({backend})',
+                err_winrt_missing: 'WinRT module unavailable ({detail}). Use Windows 10/11 and install requirements.txt.',
+                err_reconnecting: 'Reconnecting SMTC ({detail})...',
+                preview_heading: 'Live transparent preview',
+                preview_hint: 'In OBS Studio, add a <strong>Browser Source</strong> with the URL below, <strong>Width: 440</strong> and <strong>Height: 120</strong>.',
+                url_heading: 'OBS Studio URL',
+                btn_copy: 'Copy URL',
+                btn_open: 'Open Clean Widget',
+                url_hint: 'Tip: the local JSON endpoint for tools on your PC is <code>/api/now-playing</code>. To override the language directly in the OBS URL, use <code>?lang=en</code> or <code>?lang=pt</code>.',
+                settings_heading: 'Settings (saved automatically)',
+                label_language: 'Panel & widget language',
+                label_mode: 'Music source',
+                mode_auto: 'Auto (Spotify + YouTube)',
+                mode_spotify: 'Spotify only (desktop app)',
+                mode_youtube: 'YouTube / Browser only',
+                mode_all: 'Any Windows media player',
+                label_priority: 'Priority if both are playing',
+                prio_spotify: 'Prioritize Spotify',
+                prio_youtube: 'Prioritize YouTube / Browser',
+                label_accent: 'Progress bar color',
+                accent_white: 'White (Capsule Default)',
+                accent_dynamic: 'Dynamic (Spotify Green / YT Red)',
+                accent_spotify: 'Green (Spotify)',
+                accent_youtube: 'Red (YouTube)',
+                label_width: 'Max width (px)',
+                toggle_hide: 'Hide when paused/stopped',
+                toggle_source: 'Show source badge on cover',
+                toggle_scroll: 'Scroll long titles',
+                toggle_clean_yt: 'Strip "- Topic" and "- YouTube"',
+                sessions_heading: 'Detected Windows media sessions (diagnostics)',
+                sessions_checking: 'Checking active players...',
+                sessions_empty: 'No active Windows media sessions. Hit play on Spotify or a YouTube video/track.',
+                untitled: '(Untitled)',
+                no_artist: 'No artist',
+                badge_showing_play: 'SHOWING • PLAY',
+                badge_showing_pause: 'SHOWING • PAUSED',
+                badge_playing: 'PLAYING',
+                badge_paused: 'PAUSED',
+                toast_saved: 'Settings saved!',
+                toast_copied_obs: 'URL copied for OBS!',
+                toast_copied: 'URL copied!',
+            },
+        };
+
+        function normalizeLang(val) {
+            if (!val) return null;
+            const low = String(val).toLowerCase().trim();
+            if (low.startsWith('en')) return 'en';
+            if (low.startsWith('pt')) return 'pt';
+            return null;
+        }
+
+        const queryLang = normalizeLang(new URLSearchParams(window.location.search).get('lang'));
+        let currentLang = queryLang || 'pt';
+        let lastStatusData = null;
+
+        function tr(key, vars = {}) {
+            const dict = I18N[currentLang] || I18N.pt;
+            let text = dict[key] || I18N.pt[key] || key;
+            Object.entries(vars).forEach(([k, v]) => {
+                text = text.replace(`{${k}}`, String(v));
+            });
+            return text;
+        }
+
         const obsUrl = `${window.location.origin}/`;
         document.getElementById('obs-url').value = obsUrl;
+
+        const langBtns = document.querySelectorAll('.lang-btn');
+        const els = {
+            language: document.getElementById('cfg-language'),
+            mode: document.getElementById('cfg-mode'),
+            priority: document.getElementById('cfg-priority'),
+            accent: document.getElementById('cfg-accent'),
+            width: document.getElementById('cfg-width'),
+            hide: document.getElementById('cfg-hide'),
+            sourceBadge: document.getElementById('cfg-source-badge'),
+            scroll: document.getElementById('cfg-scroll'),
+            cleanYt: document.getElementById('cfg-clean-yt'),
+        };
+
+        function applyLanguage(lang) {
+            currentLang = normalizeLang(lang) || 'pt';
+            document.documentElement.lang = tr('html_lang');
+            document.title = tr('page_title');
+            document.getElementById('preview-frame').title = tr('preview_title');
+
+            document.querySelectorAll('[data-i18n]').forEach(node => {
+                node.textContent = tr(node.getAttribute('data-i18n'));
+            });
+            document.querySelectorAll('[data-i18n-html]').forEach(node => {
+                node.innerHTML = tr(node.getAttribute('data-i18n-html'));
+            });
+
+            langBtns.forEach(btn => {
+                btn.classList.toggle('active', btn.getAttribute('data-lang') === currentLang);
+            });
+            els.language.value = currentLang;
+
+            if (lastStatusData) {
+                renderStatus(lastStatusData);
+            } else {
+                document.getElementById('smtc-text').textContent = tr('connecting');
+            }
+        }
+
+        applyLanguage(currentLang);
 
         let toastTimer = null;
         function showToast(msg) {
@@ -361,12 +565,12 @@
         document.getElementById('btn-copy').addEventListener('click', async () => {
             try {
                 await navigator.clipboard.writeText(obsUrl);
-                showToast('URL copiada para o OBS!');
+                showToast(tr('toast_copied_obs'));
             } catch {
                 const input = document.getElementById('obs-url');
                 input.select();
                 document.execCommand('copy');
-                showToast('URL copiada!');
+                showToast(tr('toast_copied'));
             }
         });
 
@@ -374,21 +578,13 @@
             window.open(obsUrl, '_blank');
         });
 
-        const els = {
-            mode: document.getElementById('cfg-mode'),
-            priority: document.getElementById('cfg-priority'),
-            accent: document.getElementById('cfg-accent'),
-            width: document.getElementById('cfg-width'),
-            hide: document.getElementById('cfg-hide'),
-            sourceBadge: document.getElementById('cfg-source-badge'),
-            scroll: document.getElementById('cfg-scroll'),
-            cleanYt: document.getElementById('cfg-clean-yt'),
-        };
-
         let initialized = false;
+        let hasUserSwitchedLang = Boolean(queryLang);
+        let langSaveSeq = 0;
 
         async function saveConfig() {
             const payload = {
+                language: els.language.value,
                 mode: els.mode.value,
                 priority: els.priority.value,
                 accent: els.accent.value,
@@ -398,33 +594,106 @@
                 scroll_long_text: els.scroll.checked,
                 clean_youtube_titles: els.cleanYt.checked,
             };
+            const mySeq = ++langSaveSeq;
             const res = await fetch('/api/config', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(payload),
             });
-            if (res.ok) showToast('Configuração salva!');
+            if (res.ok) {
+                showToast(tr('toast_saved'));
+                if (mySeq === langSaveSeq) {
+                    hasUserSwitchedLang = Boolean(queryLang);
+                }
+            }
         }
 
-        Object.values(els).forEach(el => {
+        langBtns.forEach(btn => {
+            btn.addEventListener('click', () => {
+                const chosen = btn.getAttribute('data-lang');
+                hasUserSwitchedLang = true;
+                applyLanguage(chosen);
+                saveConfig();
+            });
+        });
+
+        els.language.addEventListener('change', () => {
+            hasUserSwitchedLang = true;
+            applyLanguage(els.language.value);
+            saveConfig();
+        });
+
+        [els.mode, els.priority, els.accent, els.width, els.hide, els.sourceBadge, els.scroll, els.cleanYt].forEach(el => {
             el.addEventListener('change', saveConfig);
         });
 
+        function renderStatus(data) {
+            const dot = document.getElementById('smtc-dot');
+            const txt = document.getElementById('smtc-text');
+            if (data.smtc_error_key === 'winrt_missing') {
+                dot.classList.add('warn');
+                txt.textContent = tr('err_winrt_missing', { detail: data.smtc_error_detail || '' });
+            } else if (data.smtc_error_key === 'reconnecting') {
+                dot.classList.add('warn');
+                txt.textContent = tr('err_reconnecting', { detail: data.smtc_error_detail || '' });
+            } else if (data.smtc_error) {
+                dot.classList.add('warn');
+                txt.textContent = data.smtc_error;
+            } else {
+                dot.classList.remove('warn');
+                txt.textContent = tr('status_active', { backend: data.backend || 'Windows SMTC' });
+            }
+
+            const container = document.getElementById('sessions-list');
+            const sessions = data.sessions || [];
+            if (!sessions.length) {
+                const p = document.createElement('p');
+                p.className = 'hint';
+                p.style.margin = '0';
+                p.textContent = tr('sessions_empty');
+                container.innerHTML = '';
+                container.appendChild(p);
+                return;
+            }
+
+            container.innerHTML = '';
+            sessions.forEach(s => {
+                const row = document.createElement('div');
+                row.className = 'session-row' + (s.selected ? ' active' : '');
+
+                const meta = document.createElement('div');
+                meta.className = 'session-meta';
+
+                const title = document.createElement('div');
+                title.className = 'session-title';
+                title.textContent = s.title || tr('untitled');
+
+                const sub = document.createElement('div');
+                sub.className = 'session-sub';
+                sub.textContent = `${s.artist || tr('no_artist')} • App ID: ${s.app_id || '?'} (${s.kind})`;
+
+                meta.appendChild(title);
+                meta.appendChild(sub);
+
+                const badge = document.createElement('span');
+                badge.className = 'badge' + (s.is_playing ? ' playing' : '') + (s.selected ? ' selected' : '');
+                badge.textContent = s.selected
+                    ? (s.is_playing ? tr('badge_showing_play') : tr('badge_showing_pause'))
+                    : (s.is_playing ? tr('badge_playing') : tr('badge_paused'));
+
+                row.appendChild(meta);
+                row.appendChild(badge);
+                container.appendChild(row);
+            });
+        }
+
         async function pollStatus() {
+            const seqAtStart = langSaveSeq;
             try {
                 const res = await fetch('/api/status', { cache: 'no-store' });
                 if (!res.ok) return;
                 const data = await res.json();
-
-                const dot = document.getElementById('smtc-dot');
-                const txt = document.getElementById('smtc-text');
-                if (data.smtc_error) {
-                    dot.classList.add('warn');
-                    txt.textContent = data.smtc_error;
-                } else {
-                    dot.classList.remove('warn');
-                    txt.textContent = `Ativo (${data.backend || 'Windows SMTC'})`;
-                }
+                lastStatusData = data;
 
                 if (!initialized && data.config) {
                     initialized = true;
@@ -436,44 +705,15 @@
                     els.sourceBadge.checked = Boolean(data.config.show_source_badge);
                     els.scroll.checked = data.config.scroll_long_text !== false;
                     els.cleanYt.checked = data.config.clean_youtube_titles !== false;
+
+                    if (!hasUserSwitchedLang) {
+                        applyLanguage(data.config.language || 'pt');
+                    }
+                } else if (seqAtStart === langSaveSeq && data.config && data.config.language && data.config.language !== currentLang && !hasUserSwitchedLang) {
+                    applyLanguage(data.config.language);
                 }
 
-                const container = document.getElementById('sessions-list');
-                const sessions = data.sessions || [];
-                if (!sessions.length) {
-                    container.innerHTML = '<p class="hint" style="margin:0;">Nenhuma sessão de mídia ativa no Windows. Dê play no Spotify ou em um vídeo/música no YouTube.</p>';
-                    return;
-                }
-
-                container.innerHTML = '';
-                sessions.forEach(s => {
-                    const row = document.createElement('div');
-                    row.className = 'session-row' + (s.selected ? ' active' : '');
-
-                    const meta = document.createElement('div');
-                    meta.className = 'session-meta';
-
-                    const title = document.createElement('div');
-                    title.className = 'session-title';
-                    title.textContent = s.title || '(Sem título)';
-
-                    const sub = document.createElement('div');
-                    sub.className = 'session-sub';
-                    sub.textContent = `${s.artist || 'Sem artista'} • App ID: ${s.app_id || '?'} (${s.kind})`;
-
-                    meta.appendChild(title);
-                    meta.appendChild(sub);
-
-                    const badge = document.createElement('span');
-                    badge.className = 'badge' + (s.is_playing ? ' playing' : '') + (s.selected ? ' selected' : '');
-                    badge.textContent = s.selected
-                        ? (s.is_playing ? 'EXIBINDO • PLAY' : 'EXIBINDO • PAUSA')
-                        : (s.is_playing ? 'TOCANDO' : 'PAUSADO');
-
-                    row.appendChild(meta);
-                    row.appendChild(badge);
-                    container.appendChild(row);
-                });
+                renderStatus(data);
             } catch {
                 // ignore transient errors
             }

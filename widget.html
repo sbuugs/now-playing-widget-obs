@@ -233,14 +233,14 @@
 
         <div class="info-stack">
             <div class="pill-box">
-                <div class="pill-badge">MÚSICA</div>
+                <div id="badge-music" class="pill-badge">MÚSICA</div>
                 <div id="title-viewport" class="marquee-viewport">
                     <span id="track-title" class="pill-text">Aguardando reprodução...</span>
                 </div>
             </div>
 
             <div class="pill-box">
-                <div class="pill-badge">ARTISTA</div>
+                <div id="badge-artist" class="pill-badge">ARTISTA</div>
                 <div id="artist-viewport" class="marquee-viewport">
                     <span id="track-artist" class="pill-text">Spotify / YouTube</span>
                 </div>
@@ -257,6 +257,41 @@
     </div>
 
     <script>
+        const I18N = {
+            pt: {
+                html_lang: 'pt-BR',
+                cover_alt: 'Capa',
+                badge_music: 'MÚSICA',
+                badge_artist: 'ARTISTA',
+                waiting_title: 'Aguardando reprodução...',
+                idle_title: 'Nenhuma música tocando',
+                idle_artist: 'Spotify / YouTube',
+                unknown_title: 'Sem título',
+                unknown_artist: 'Desconhecido',
+                live: 'LIVE',
+            },
+            en: {
+                html_lang: 'en',
+                cover_alt: 'Cover',
+                badge_music: 'SONG',
+                badge_artist: 'ARTIST',
+                waiting_title: 'Waiting for playback...',
+                idle_title: 'Nothing playing',
+                idle_artist: 'Spotify / YouTube',
+                unknown_title: 'Untitled',
+                unknown_artist: 'Unknown',
+                live: 'LIVE',
+            },
+        };
+
+        function normalizeLang(val) {
+            if (!val) return null;
+            const low = String(val).toLowerCase().trim();
+            if (low.startsWith('en')) return 'en';
+            if (low.startsWith('pt')) return 'pt';
+            return null;
+        }
+
         const params = new URLSearchParams(window.location.search);
         const queryOverrides = {
             accent: params.get('accent'),
@@ -264,10 +299,13 @@
             source: params.get('source'),
             scroll: params.get('scroll'),
             width: params.get('width'),
+            lang: normalizeLang(params.get('lang')),
         };
 
         const elWidget = document.getElementById('widget');
         const elCover = document.getElementById('track-cover');
+        const elBadgeMusic = document.getElementById('badge-music');
+        const elBadgeArtist = document.getElementById('badge-artist');
         const elSourcePill = document.getElementById('source-pill');
         const elSourceLabel = document.getElementById('source-label');
         const elTitle = document.getElementById('track-title');
@@ -279,6 +317,7 @@
         const elTimeTot = document.getElementById('track-time-total');
 
         let state = {
+            lang: queryOverrides.lang || 'pt',
             hasTrack: false,
             isPlaying: false,
             progressMs: 0,
@@ -289,6 +328,24 @@
             pausedSinceMs: null,
             scrollLongText: true,
         };
+
+        function getStrings() {
+            return I18N[state.lang] || I18N.pt;
+        }
+
+        function applyStaticLang() {
+            const t = getStrings();
+            document.documentElement.lang = t.html_lang;
+            elCover.alt = t.cover_alt;
+            elBadgeMusic.textContent = t.badge_music;
+            elBadgeArtist.textContent = t.badge_artist;
+        }
+
+        applyStaticLang();
+        if (!state.hasTrack) {
+            elTitle.textContent = getStrings().waiting_title;
+            elArtist.textContent = getStrings().idle_artist;
+        }
 
         function msToTime(ms) {
             if (!ms || ms < 0) return '0:00';
@@ -364,7 +421,7 @@
             } else if (state.hasTrack && state.isPlaying && state.durationMs === 0) {
                 elProgress.style.width = '100%';
                 elTimeCur.textContent = state.progressMs > 0 ? msToTime(state.progressMs) : '--:--';
-                elTimeTot.textContent = 'LIVE';
+                elTimeTot.textContent = getStrings().live;
                 elTimeTot.classList.add('live-badge');
             } else {
                 elProgress.style.width = '0%';
@@ -383,6 +440,14 @@
                 if (!res.ok) return;
                 const data = await res.json();
                 const cfg = data.config || {};
+
+                const nextLang = queryOverrides.lang || normalizeLang(cfg.language) || 'pt';
+                const langChanged = nextLang !== state.lang;
+                if (langChanged) {
+                    state.lang = nextLang;
+                    applyStaticLang();
+                }
+                const t = getStrings();
 
                 const maxWidth = parseInt(queryOverrides.width || cfg.max_width || 410, 10);
                 if (maxWidth >= 280 && maxWidth <= 900) {
@@ -416,10 +481,10 @@
                     const newKey = `${data.source_kind}|${data.title}|${data.artist}`;
                     const trackChanged = newKey !== state.trackKey;
 
-                    if (trackChanged || scrollChanged) {
+                    if (trackChanged || scrollChanged || langChanged) {
                         state.trackKey = newKey;
-                        elTitle.textContent = data.title || 'Sem título';
-                        elArtist.textContent = data.artist || 'Desconhecido';
+                        elTitle.textContent = data.title || t.unknown_title;
+                        elArtist.textContent = data.artist || t.unknown_artist;
                         applyMarquee(elTitle, elTitleViewport, scrollLong);
                         applyMarquee(elArtist, elArtistViewport, scrollLong);
                     }
@@ -466,10 +531,10 @@
                     state.progressMs = 0;
                     state.durationMs = 0;
 
-                    if (state.trackKey !== '__idle__' || scrollChanged) {
+                    if (state.trackKey !== '__idle__' || scrollChanged || langChanged) {
                         state.trackKey = '__idle__';
-                        elTitle.textContent = 'Nenhuma música tocando';
-                        elArtist.textContent = 'Spotify / YouTube';
+                        elTitle.textContent = t.idle_title;
+                        elArtist.textContent = t.idle_artist;
                         elSourcePill.className = 'source-pill';
                         applyMarquee(elTitle, elTitleViewport, false);
                         applyMarquee(elArtist, elArtistViewport, false);

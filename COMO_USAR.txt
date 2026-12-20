@@ -19,7 +19,12 @@ NOW PLAYING CAPSULA — SPOTIFY + YOUTUBE (WINDOWS 10/11 + OBS)
    - Altura: 120
    - Fundo 100% transparente automatico.
 
-3. COMO USAR COM SPOTIFY E YOUTUBE
+3. IDIOMA (PORTUGUES / ENGLISH)
+   - Troque entre PT e EN direto no topo do painel (/config) ou no menu da bandeja (Idioma / Language).
+   - A troca salva no config.json e atualiza o painel, o menu da bandeja e o widget no OBS.
+   - Tambem e possivel forcar direto na URL do OBS: http://127.0.0.1:8765/?lang=en
+
+4. COMO USAR COM SPOTIFY E YOUTUBE
    - Funciona com Spotify gratuito (app desktop ou navegador), YouTube, YouTube Music e outros players do Windows.
    - Nao precisa de Spotify Premium, Client ID ou chave de API.
    - No painel (/config) ou clicando com o botao direito no icone perto do relogio, voce pode:
@@ -29,9 +34,9 @@ NOW PLAYING CAPSULA — SPOTIFY + YOUTUBE (WINDOWS 10/11 + OBS)
      * Ativar "Ocultar quando pausado" e "Mostrar selo da fonte na capa".
    - Se usar Spotify no navegador (open.spotify.com), use o modo "Auto" ou "Apenas YouTube / Navegador".
 
-4. DICAS RAPIDAS
+5. DICAS RAPIDAS
    - Iniciar junto com o Windows: aperte Win + R, digite shell:startup e coloque um atalho do NowPlayingCapsula.exe la.
    - Endpoint local JSON (para scripts/apps locais no PC): http://127.0.0.1:8765/api/now-playing
-   - Parametros opcionais de URL no OBS (para ter mais de uma variacao visual):
-     http://127.0.0.1:8765/?accent=dynamic&source=1&hide=1
+   - Parametros opcionais de URL no OBS (para variacoes visuais):
+     http://127.0.0.1:8765/?lang=en&accent=dynamic&source=1&hide=1
    - Se quiser mudar a porta padrao (8765), edite o campo "port" em config.json (gerado ao lado do .exe).

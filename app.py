@@ -3,6 +3,7 @@
 """
 Now Playing Capsula — Leitor local de mídia do Windows (Spotify + YouTube)
 para OBS Studio, mantendo o visual em cápsulas sem depender de API ou Premium.
+Suporte bilíngue: Português (pt) e Inglês (en).
 """
 
 from __future__ import annotations
@@ -27,6 +28,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 DEFAULT_CONFIG: Dict[str, Any] = {
     "port": 8765,
+    "language": "pt",             # pt | en
     "mode": "auto",               # auto | spotify | youtube | all
     "priority": "spotify",        # spotify | youtube (usado quando ambos estão tocando em "auto")
     "accent": "white",            # white | spotify | youtube | dynamic
@@ -39,9 +41,59 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "max_width": 410,
 }
 
+VALID_LANGUAGES = {"pt", "en"}
 VALID_MODES = {"auto", "spotify", "youtube", "all"}
 VALID_PRIORITIES = {"spotify", "youtube"}
 VALID_ACCENTS = {"white", "spotify", "youtube", "dynamic"}
+
+TRAY_TEXT: Dict[str, Dict[str, str]] = {
+    "pt": {
+        "open_panel": "Abrir painel e previa",
+        "open_widget": "Abrir widget puro (OBS)",
+        "copy_url": "Copiar URL do OBS",
+        "source_menu": "Fonte de musica",
+        "mode_auto": "Auto (Spotify + YouTube)",
+        "mode_spotify": "Apenas Spotify (app)",
+        "mode_youtube": "Apenas YouTube / Navegador",
+        "mode_all": "Qualquer player do Windows",
+        "accent_menu": "Cor da barra",
+        "accent_white": "Branco (Padrao Capsula)",
+        "accent_dynamic": "Dinamica (Verde / Vermelho)",
+        "accent_spotify": "Verde (Spotify)",
+        "accent_youtube": "Vermelho (YouTube)",
+        "hide_paused": "Ocultar quando pausado",
+        "show_badge": "Mostrar selo da fonte na capa",
+        "lang_menu": "Idioma / Language",
+        "open_folder": "Abrir pasta do programa",
+        "quit": "Sair",
+        "already_running": "O programa ja esta rodando na porta {port}.\nO painel de configuracao foi aberto no navegador.",
+        "err_winrt_missing": "Modulo WinRT indisponivel ({detail}). Use Windows 10/11 e instale requirements.txt.",
+        "err_reconnecting": "Reconectando SMTC ({detail})...",
+    },
+    "en": {
+        "open_panel": "Open panel & preview",
+        "open_widget": "Open clean widget (OBS)",
+        "copy_url": "Copy OBS URL",
+        "source_menu": "Music source",
+        "mode_auto": "Auto (Spotify + YouTube)",
+        "mode_spotify": "Spotify only (app)",
+        "mode_youtube": "YouTube / Browser only",
+        "mode_all": "Any Windows player",
+        "accent_menu": "Progress bar color",
+        "accent_white": "White (Capsule Default)",
+        "accent_dynamic": "Dynamic (Green / Red)",
+        "accent_spotify": "Green (Spotify)",
+        "accent_youtube": "Red (YouTube)",
+        "hide_paused": "Hide when paused",
+        "show_badge": "Show source badge on cover",
+        "lang_menu": "Language / Idioma",
+        "open_folder": "Open app folder",
+        "quit": "Quit",
+        "already_running": "The app is already running on port {port}.\nThe settings panel has been opened in your browser.",
+        "err_winrt_missing": "WinRT module unavailable ({detail}). Use Windows 10/11 and install requirements.txt.",
+        "err_reconnecting": "Reconnecting SMTC ({detail})...",
+    },
+}
 
 BROWSER_AND_YT_KEYWORDS = (
     "youtube",
@@ -89,6 +141,17 @@ def config_file_path() -> str:
     return os.path.join(get_app_dir(), "config.json")
 
 
+def normalize_language(value: Any) -> Optional[str]:
+    if not isinstance(value, str):
+        return None
+    low = value.strip().lower()
+    if low.startswith("en"):
+        return "en"
+    if low.startswith("pt"):
+        return "pt"
+    return None
+
+
 def load_config() -> Tuple[Dict[str, Any], bool]:
     """Retorna (config, is_first_run)."""
     path = config_file_path()
@@ -115,6 +178,10 @@ def sanitize_config_patch(patch: Dict[str, Any]) -> Dict[str, Any]:
                 out["port"] = p
         except Exception:
             pass
+    if "language" in patch:
+        lang = normalize_language(patch.get("language"))
+        if lang in VALID_LANGUAGES:
+            out["language"] = lang
     if patch.get("mode") in VALID_MODES:
         out["mode"] = patch["mode"]
     if patch.get("priority") in VALID_PRIORITIES:
@@ -148,6 +215,16 @@ def save_config(cfg: Dict[str, Any]) -> None:
             json.dump(cfg, f, indent=2, ensure_ascii=False)
     except Exception:
         pass
+
+
+def format_smtc_error(lang: str, key: str, detail: str) -> str:
+    if not key:
+        return ""
+    strings = TRAY_TEXT.get(lang, TRAY_TEXT["pt"])
+    template = strings.get(f"err_{key}", "")
+    if not template:
+        return detail
+    return template.format(detail=detail)
 
 
 def classify_app(app_id: str) -> str:
@@ -311,7 +388,8 @@ class AppState:
         self.lock = threading.Lock()
         self.config: Dict[str, Any] = dict(config)
         self.backend: str = "Windows SMTC"
-        self.smtc_error: str = ""
+        self.smtc_error_key: str = ""
+        self.smtc_error_detail: str = ""
         self.sessions_summary: List[Dict[str, Any]] = []
         self.last_app_id: str = ""
 
@@ -341,6 +419,16 @@ class AppState:
 
         self.stop_event = threading.Event()
         self.tray_icon: Any = None
+
+    def get_language(self) -> str:
+        with self.lock:
+            lang = self.config.get("language", "pt")
+            return lang if lang in VALID_LANGUAGES else "pt"
+
+    def set_smtc_error(self, key: str = "", detail: str = "") -> None:
+        with self.lock:
+            self.smtc_error_key = key
+            self.smtc_error_detail = detail
 
     def update_config(self, patch: Dict[str, Any]) -> Dict[str, Any]:
         clean = sanitize_config_patch(patch)
@@ -382,6 +470,7 @@ class AppState:
         with self.lock:
             payload = dict(self.track)
             payload["config"] = {
+                "language": self.config.get("language", "pt"),
                 "mode": self.config["mode"],
                 "accent": self.config["accent"],
                 "hide_when_paused": self.config["hide_when_paused"],
@@ -394,9 +483,12 @@ class AppState:
 
     def get_status_payload(self) -> Dict[str, Any]:
         with self.lock:
+            lang = self.config.get("language", "pt")
             return {
                 "backend": self.backend,
-                "smtc_error": self.smtc_error,
+                "smtc_error_key": self.smtc_error_key,
+                "smtc_error_detail": self.smtc_error_detail,
+                "smtc_error": format_smtc_error(lang, self.smtc_error_key, self.smtc_error_detail),
                 "config": dict(self.config),
                 "sessions": list(self.sessions_summary),
                 "track": dict(self.track),
@@ -518,10 +610,10 @@ async def smtc_loop(state: AppState) -> None:
         SessionManager, WinrtBuffer, DataReader, InputStreamOptions, backend = import_winrt_modules()
         with state.lock:
             state.backend = f"Windows SMTC ({backend})"
-            state.smtc_error = ""
+            state.smtc_error_key = ""
+            state.smtc_error_detail = ""
     except Exception as exc:
-        with state.lock:
-            state.smtc_error = f"Modulo WinRT indisponivel ({exc}). Use Windows 10/11 e instale requirements.txt."
+        state.set_smtc_error("winrt_missing", str(exc))
         while not state.stop_event.is_set():
             await asyncio.sleep(2.0)
         return
@@ -627,7 +719,8 @@ async def smtc_loop(state: AppState) -> None:
 
                 formatted = f"{artist} - {title}" if (artist and title) else (title or artist)
                 with state.lock:
-                    state.smtc_error = ""
+                    state.smtc_error_key = ""
+                    state.smtc_error_detail = ""
                     state.sessions_summary = summary
                     state.track = {
                         "has_track": True,
@@ -646,7 +739,8 @@ async def smtc_loop(state: AppState) -> None:
                     }
             else:
                 with state.lock:
-                    state.smtc_error = ""
+                    state.smtc_error_key = ""
+                    state.smtc_error_detail = ""
                     state.sessions_summary = summary
                     was_empty = state.cover_sig == ""
                     state.track = {
@@ -670,8 +764,7 @@ async def smtc_loop(state: AppState) -> None:
             await asyncio.sleep(max(0.3, poll_ms / 1000.0))
         except Exception as exc:
             manager = None
-            with state.lock:
-                state.smtc_error = f"Reconectando SMTC ({type(exc).__name__})..."
+            state.set_smtc_error("reconnecting", type(exc).__name__)
             await asyncio.sleep(2.0)
 
 
@@ -682,6 +775,17 @@ def make_handler(state: AppState):
     def read_html(path: str) -> bytes:
         with open(path, "rb") as f:
             return f.read()
+
+    def localize_widget_initial_html(raw: bytes, lang: str) -> bytes:
+        if lang != "en":
+            return raw
+        text = raw.decode("utf-8")
+        text = text.replace('<html lang="pt-BR">', '<html lang="en">', 1)
+        text = text.replace('alt="Capa"', 'alt="Cover"', 1)
+        text = text.replace('>MÚSICA</div>', '>SONG</div>', 1)
+        text = text.replace('>ARTISTA</div>', '>ARTIST</div>', 1)
+        text = text.replace('>Aguardando reprodução...</span>', '>Waiting for playback...</span>', 1)
+        return text.encode("utf-8")
 
     class Handler(BaseHTTPRequestHandler):
         def log_message(self, format: str, *args: Any) -> None:
@@ -709,19 +813,24 @@ def make_handler(state: AppState):
             self.end_headers()
 
         def do_GET(self) -> None:
-            path = urllib.parse.urlparse(self.path).path
+            parsed = urllib.parse.urlparse(self.path)
+            path = parsed.path
             if path in ("/", "/widget", "/widget.html"):
                 try:
-                    self._send_bytes(200, read_html(widget_path), "text/html; charset=utf-8")
+                    qs = urllib.parse.parse_qs(parsed.query)
+                    q_lang = normalize_language(qs["lang"][0]) if qs.get("lang") else None
+                    effective_lang = q_lang or state.get_language()
+                    body = localize_widget_initial_html(read_html(widget_path), effective_lang)
+                    self._send_bytes(200, body, "text/html; charset=utf-8")
                 except Exception as exc:
-                    self._send_bytes(500, f"Erro ao ler widget.html: {exc}".encode("utf-8"), "text/plain; charset=utf-8")
+                    self._send_bytes(500, f"Error reading widget.html: {exc}".encode("utf-8"), "text/plain; charset=utf-8")
                 return
 
             if path in ("/config", "/config.html"):
                 try:
                     self._send_bytes(200, read_html(config_path), "text/html; charset=utf-8")
                 except Exception as exc:
-                    self._send_bytes(500, f"Erro ao ler config.html: {exc}".encode("utf-8"), "text/plain; charset=utf-8")
+                    self._send_bytes(500, f"Error reading config.html: {exc}".encode("utf-8"), "text/plain; charset=utf-8")
                 return
 
             if path == "/api/now-playing":
@@ -752,7 +861,7 @@ def make_handler(state: AppState):
                     raw = self.rfile.read(min(length, 65536))
                     data = json.loads(raw.decode("utf-8"))
                     if not isinstance(data, dict):
-                        raise ValueError("JSON invalido")
+                        raise ValueError("Invalid JSON")
                     new_cfg = state.update_config(data)
                     self._send_json(200, {"ok": True, "config": new_cfg})
                 except Exception as exc:
@@ -820,6 +929,12 @@ def run_tray(state: AppState, server: ThreadingHTTPServer, port: int) -> None:
     obs_url = f"{base_url}/"
     config_url = f"{base_url}/config"
 
+    def tr(key: str):
+        return lambda item: TRAY_TEXT[state.get_language()][key]
+
+    def set_lang(lang_val: str):
+        return lambda icon, item: state.update_config({"language": lang_val})
+
     def set_mode(mode_val: str):
         return lambda icon, item: state.update_config({"mode": mode_val})
 
@@ -846,33 +961,40 @@ def run_tray(state: AppState, server: ThreadingHTTPServer, port: int) -> None:
         icon.stop()
 
     menu = pystray.Menu(
-        pystray.MenuItem("Abrir painel e previa", lambda icon, item: webbrowser.open(config_url), default=True),
-        pystray.MenuItem("Abrir widget puro (OBS)", lambda icon, item: webbrowser.open(obs_url)),
-        pystray.MenuItem("Copiar URL do OBS", lambda icon, item: copy_text_windows(obs_url)),
+        pystray.MenuItem(tr("open_panel"), lambda icon, item: webbrowser.open(config_url), default=True),
+        pystray.MenuItem(tr("open_widget"), lambda icon, item: webbrowser.open(obs_url)),
+        pystray.MenuItem(tr("copy_url"), lambda icon, item: copy_text_windows(obs_url)),
         pystray.Menu.SEPARATOR,
         pystray.MenuItem(
-            "Fonte de musica",
+            tr("source_menu"),
             pystray.Menu(
-                pystray.MenuItem("Auto (Spotify + YouTube)", set_mode("auto"), checked=lambda i: state.config["mode"] == "auto", radio=True),
-                pystray.MenuItem("Apenas Spotify (app)", set_mode("spotify"), checked=lambda i: state.config["mode"] == "spotify", radio=True),
-                pystray.MenuItem("Apenas YouTube / Navegador", set_mode("youtube"), checked=lambda i: state.config["mode"] == "youtube", radio=True),
-                pystray.MenuItem("Qualquer player do Windows", set_mode("all"), checked=lambda i: state.config["mode"] == "all", radio=True),
+                pystray.MenuItem(tr("mode_auto"), set_mode("auto"), checked=lambda i: state.config["mode"] == "auto", radio=True),
+                pystray.MenuItem(tr("mode_spotify"), set_mode("spotify"), checked=lambda i: state.config["mode"] == "spotify", radio=True),
+                pystray.MenuItem(tr("mode_youtube"), set_mode("youtube"), checked=lambda i: state.config["mode"] == "youtube", radio=True),
+                pystray.MenuItem(tr("mode_all"), set_mode("all"), checked=lambda i: state.config["mode"] == "all", radio=True),
             ),
         ),
         pystray.MenuItem(
-            "Cor da barra",
+            tr("accent_menu"),
             pystray.Menu(
-                pystray.MenuItem("Branco (Padrao Capsula)", set_accent("white"), checked=lambda i: state.config["accent"] == "white", radio=True),
-                pystray.MenuItem("Dinamica (Verde / Vermelho)", set_accent("dynamic"), checked=lambda i: state.config["accent"] == "dynamic", radio=True),
-                pystray.MenuItem("Verde (Spotify)", set_accent("spotify"), checked=lambda i: state.config["accent"] == "spotify", radio=True),
-                pystray.MenuItem("Vermelho (YouTube)", set_accent("youtube"), checked=lambda i: state.config["accent"] == "youtube", radio=True),
+                pystray.MenuItem(tr("accent_white"), set_accent("white"), checked=lambda i: state.config["accent"] == "white", radio=True),
+                pystray.MenuItem(tr("accent_dynamic"), set_accent("dynamic"), checked=lambda i: state.config["accent"] == "dynamic", radio=True),
+                pystray.MenuItem(tr("accent_spotify"), set_accent("spotify"), checked=lambda i: state.config["accent"] == "spotify", radio=True),
+                pystray.MenuItem(tr("accent_youtube"), set_accent("youtube"), checked=lambda i: state.config["accent"] == "youtube", radio=True),
             ),
         ),
-        pystray.MenuItem("Ocultar quando pausado", toggle_flag("hide_when_paused"), checked=lambda i: state.config["hide_when_paused"]),
-        pystray.MenuItem("Mostrar selo da fonte na capa", toggle_flag("show_source_badge"), checked=lambda i: state.config["show_source_badge"]),
+        pystray.MenuItem(tr("hide_paused"), toggle_flag("hide_when_paused"), checked=lambda i: state.config["hide_when_paused"]),
+        pystray.MenuItem(tr("show_badge"), toggle_flag("show_source_badge"), checked=lambda i: state.config["show_source_badge"]),
+        pystray.MenuItem(
+            tr("lang_menu"),
+            pystray.Menu(
+                pystray.MenuItem("Portugues (BR)", set_lang("pt"), checked=lambda i: state.config.get("language", "pt") == "pt", radio=True),
+                pystray.MenuItem("English", set_lang("en"), checked=lambda i: state.config.get("language", "pt") == "en", radio=True),
+            ),
+        ),
         pystray.Menu.SEPARATOR,
-        pystray.MenuItem("Abrir pasta do programa", open_folder),
-        pystray.MenuItem("Sair", quit_app),
+        pystray.MenuItem(tr("open_folder"), open_folder),
+        pystray.MenuItem(tr("quit"), quit_app),
     )
 
     icon = pystray.Icon("NowPlayingCapsula", build_tray_image(), "Now Playing Capsula (OBS)", menu)
@@ -883,13 +1005,12 @@ def run_tray(state: AppState, server: ThreadingHTTPServer, port: int) -> None:
 def main() -> None:
     cfg, is_first_run = load_config()
     port = int(cfg["port"])
+    lang = cfg.get("language", "pt")
 
     if is_port_in_use(port):
         webbrowser.open(f"http://127.0.0.1:{port}/config")
-        show_windows_message(
-            "Now Playing Capsula",
-            f"O programa ja esta rodando na porta {port}.\nO painel de configuracao foi aberto no navegador.",
-        )
+        msg = TRAY_TEXT.get(lang, TRAY_TEXT["pt"])["already_running"].format(port=port)
+        show_windows_message("Now Playing Capsula", msg)
         return
 
     state = AppState(cfg)
