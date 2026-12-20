@@ -1,9 +1,9 @@
 @echo off
 cd /d "%~dp0"
-title Gerador de EXE - Now Playing Capsula
+title Gerador de EXE - Now Playing Widget
 
 echo ========================================================
-echo   Gerando NowPlayingCapsula.exe - Spotify e YouTube
+echo   Gerando NowPlayingWidget.exe - Spotify e YouTube
 echo ========================================================
 echo.
 
@@ -47,7 +47,7 @@ echo [3/4] Compilando executavel com PyInstaller...
     --noconfirm ^
     --onefile ^
     --noconsole ^
-    --name "NowPlayingCapsula" ^
+    --name "NowPlayingWidget" ^
     --icon="app_icon.ico" ^
     --add-data "widget.html;." ^
     --add-data "config.html;." ^
@@ -63,18 +63,18 @@ if errorlevel 1 (
 )
 
 echo [4/4] Finalizando...
-if exist "dist\NowPlayingCapsula.exe" (
-    copy /Y "dist\NowPlayingCapsula.exe" "NowPlayingCapsula.exe" >nul
+if exist "dist\NowPlayingWidget.exe" (
+    copy /Y "dist\NowPlayingWidget.exe" "NowPlayingWidget.exe" >nul
     echo.
     echo ========================================================
-    echo   PRONTO! NowPlayingCapsula.exe criado nesta pasta!
+    echo   PRONTO! NowPlayingWidget.exe criado nesta pasta!
     echo ========================================================
     echo.
-    echo De dois cliques em NowPlayingCapsula.exe para iniciar.
+    echo De dois cliques em NowPlayingWidget.exe para iniciar.
     echo Ele ficara perto do relogio do Windows na bandeja.
     echo No OBS, use Fonte de Navegador: http://127.0.0.1:8765/
     echo.
 ) else (
-    echo [ERRO] O arquivo dist\NowPlayingCapsula.exe nao foi encontrado.
+    echo [ERRO] O arquivo dist\NowPlayingWidget.exe nao foi encontrado.
 )
 pause
