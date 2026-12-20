@@ -1,6 +1,6 @@
 @echo off
 cd /d "%~dp0"
-title Testar Now Playing Capsula
+title Testar Now Playing Widget
 
 if exist ".venv\Scripts\pythonw.exe" (
     start "" ".venv\Scripts\pythonw.exe" app.py
